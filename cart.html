@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- OpenAI Pixel: base snippet, loaded first on every page so early events aren't lost -->
+  <script>
+    (function (w, d, s, u) {
+      if (w.oaiq) return;
+      var q = function () {
+        q.q.push(arguments);
+      };
+      q.q = [];
+      w.oaiq = q;
+      var js = d.createElement(s);
+      js.async = true;
+      js.src = u;
+      var f = d.getElementsByTagName(s)[0];
+      f.parentNode.insertBefore(js, f);
+    })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
+
+    window.NM_PIXEL_ID = "LqEyUoMzzhzJUtqJgKJUeL";
+    oaiq("init", {
+      pixelId: window.NM_PIXEL_ID,
+      debug: (function () { try { return localStorage.getItem("nm_debug") === "1"; } catch (e) { return false; } })(),
+    });
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart | Nano Motion</title>
+  <meta name="description" content="Nano Motion: premium activewear for running, training, outerwear, yoga and accessories. Fictional demo store.">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/tracking.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/inspector.js"></script>
+</head>
+<body>
+<main>
+  <h1 class="page-title">Your cart</h1>
+  <div id="cart"></div>
+</main>
+<script>
+NM.chrome();
+function summaryRows(t, promo) {
+  return '<div class="sum-row"><span>Merchandise</span><span>' + NM.money(t.merchandise) + "</span></div>" +
+    (t.discount ? '<div class="sum-row muted"><span>Promo ' + promo + "</span><span>-" + NM.money(t.discount) + "</span></div>" : "") +
+    '<div class="sum-row muted"><span>Shipping</span><span>' + (t.shipping ? NM.money(t.shipping) : "Free") + "</span></div>" +
+    '<div class="sum-row muted"><span>Estimated tax</span><span>' + NM.money(t.tax) + "</span></div>" +
+    '<div class="sum-row total"><span>Total</span><span>' + NM.money(t.total) + "</span></div>";
+}
+
+function draw() {
+  var c = NM.cart.get(), t = NM.cart.totals(c), el = document.getElementById("cart");
+  if (!c.items.length) {
+    el.innerHTML = '<div class="empty"><p>Your cart is empty.</p><a class="btn" href="shop.html">Start shopping</a></div>';
+    return;
+  }
+  el.innerHTML = '<div class="two-col"><div class="panel">' + c.items.map(function (i) {
+    return '<div class="line-item">' + NM.art(NM.findProduct(i.sku)) + "<div><strong>" + i.name + "</strong><small>" + i.size + " · " + i.id + "</small>" +
+      '<span class="qty"><button type="button" data-id="' + i.id + '" data-d="-1" aria-label="Decrease quantity">&minus;</button><span>' + i.qty +
+      '</span><button type="button" data-id="' + i.id + '" data-d="1" aria-label="Increase quantity">+</button></span></div>' +
+      "<strong>" + NM.money(i.price * i.qty) + "</strong></div>";
+  }).join("") + '</div><div class="panel"><h2>Summary</h2>' + summaryRows(t, c.promo) +
+    '<form class="promo" id="promo"><input name="code" placeholder="Promo code" aria-label="Promo code" value="' + (c.promo || "") + '"><button class="btn small ghost" type="submit">Apply</button></form>' +
+    '<p class="notice" id="promo-note"></p><a class="btn block" href="checkout.html">Checkout</a></div></div>';
+}
+document.getElementById("cart").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-id]");
+  if (!b) return;
+  var id = b.getAttribute("data-id"), d = Number(b.getAttribute("data-d"));
+  var item = NM.cart.get().items.find(function (i) { return i.id === id; });
+  NM.cart.setQty(id, item.qty + d);
+  if (d > 0) NM.track.itemsAdded(Object.assign({}, item, { qty: 1 }));
+  draw();
+});
+document.getElementById("cart").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var code = e.target.code.value.trim().toUpperCase(), c = NM.cart.get();
+  c.promo = NM.config.promos[code] ? code : null;
+  NM.cart.save(c);
+  draw();
+  document.getElementById("promo-note").textContent = c.promo ? "Promo applied." : (code ? "That code is not valid." : "");
+});
+draw();
+
+NM.track.pageViewed("cart", "Cart");
+</script>
+</body>
+</html>

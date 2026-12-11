@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- OpenAI Pixel: base snippet, loaded first on every page so early events aren't lost -->
+  <script>
+    (function (w, d, s, u) {
+      if (w.oaiq) return;
+      var q = function () {
+        q.q.push(arguments);
+      };
+      q.q = [];
+      w.oaiq = q;
+      var js = d.createElement(s);
+      js.async = true;
+      js.src = u;
+      var f = d.getElementsByTagName(s)[0];
+      f.parentNode.insertBefore(js, f);
+    })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
+
+    window.NM_PIXEL_ID = "LqEyUoMzzhzJUtqJgKJUeL";
+    oaiq("init", {
+      pixelId: window.NM_PIXEL_ID,
+      debug: (function () { try { return localStorage.getItem("nm_debug") === "1"; } catch (e) { return false; } })(),
+    });
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Nano Motion</title>
+  <meta name="description" content="Nano Motion: premium activewear for running, training, outerwear, yoga and accessories. Fictional demo store.">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/tracking.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/inspector.js"></script>
+</head>
+<body>
+<main>
+  <h1 class="page-title">Checkout</h1>
+  <div id="checkout"></div>
+</main>
+<script>
+NM.chrome();
+function summaryRows(t, promo) {
+  return '<div class="sum-row"><span>Merchandise</span><span>' + NM.money(t.merchandise) + "</span></div>" +
+    (t.discount ? '<div class="sum-row muted"><span>Promo ' + promo + "</span><span>-" + NM.money(t.discount) + "</span></div>" : "") +
+    '<div class="sum-row muted"><span>Shipping</span><span>' + (t.shipping ? NM.money(t.shipping) : "Free") + "</span></div>" +
+    '<div class="sum-row muted"><span>Estimated tax</span><span>' + NM.money(t.tax) + "</span></div>" +
+    '<div class="sum-row total"><span>Total</span><span>' + NM.money(t.total) + "</span></div>";
+}
+
+var cart = NM.cart.get(), totals = NM.cart.totals(cart), root = document.getElementById("checkout");
+NM.track.pageViewed("checkout", "Checkout");
+
+if (!cart.items.length) {
+  root.innerHTML = '<div class="empty"><p>Your cart is empty.</p><a class="btn" href="shop.html">Start shopping</a></div>';
+} else {
+  root.innerHTML = '<div class="two-col"><form class="panel" id="form">' +
+    '<div class="demo-note">Demo store: no payment is collected and nothing ships. <button class="link" type="button" id="fill">Fill with a test shopper</button></div>' +
+    "<h2>Contact</h2>" +
+    '<div class="row"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel"></label></div>' +
+    "<h2>Shipping address</h2>" +
+    '<div class="row"><label>First name<input name="firstName" autocomplete="given-name" required></label><label>Last name<input name="lastName" autocomplete="family-name" required></label></div>' +
+    '<label>Address<input name="address" autocomplete="address-line1" required></label>' +
+    '<div class="row three"><label>City<input name="city" autocomplete="address-level2" required></label><label>State<input name="region" autocomplete="address-level1" required></label><label>ZIP<input name="postalCode" autocomplete="postal-code" required></label></div>' +
+    '<label>Country<select name="country"><option value="US">United States</option></select></label>' +
+    '<button class="btn block" type="submit">Place order · ' + NM.money(totals.total) + "</button></form>" +
+    '<div class="panel"><h2>Order summary</h2>' + cart.items.map(function (i) {
+      return '<div class="sum-row"><span>' + i.qty + " × " + i.name + " (" + i.size + ")</span><span>" + NM.money(i.price * i.qty) + "</span></div>";
+    }).join("") + '<div style="height:10px"></div>' + summaryRows(totals, cart.promo) + "</div></div>";
+
+  // Once per cart: a reload or a trip back from the cart does not count twice.
+  NM.track.checkoutStarted(cart, totals.subtotal);
+
+  document.getElementById("fill").addEventListener("click", function () {
+    var f = document.getElementById("form"), t = { email: "Jordan.Avery@example.com", phone: "+1 (415) 555-2671", firstName: "Jordan", lastName: "Avery",
+      address: "500 Example Street", city: "New York", region: "NY", postalCode: "10001" };
+    Object.keys(t).forEach(function (k) { f[k].value = t[k]; });
+  });
+
+  document.getElementById("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target, raw = {};
+    ["email", "phone", "firstName", "lastName", "city", "region", "postalCode", "country"].forEach(function (k) { raw[k] = f[k].value; });
+    f.querySelector("button[type=submit]").disabled = true;
+    // Hash in the browser before anything is stored: the order record keeps hashes only.
+    NM.hashUser(raw).then(function (user) {
+      var order = NM.orders.create(cart, user);
+      NM.cart.clear();
+      location.href = "confirmation.html?order=" + encodeURIComponent(order.id);
+    });
+  });
+}
+</script>
+</body>
+</html>

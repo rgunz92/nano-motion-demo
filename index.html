@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- OpenAI Pixel: base snippet, loaded first on every page so early events aren't lost -->
+  <script>
+    (function (w, d, s, u) {
+      if (w.oaiq) return;
+      var q = function () {
+        q.q.push(arguments);
+      };
+      q.q = [];
+      w.oaiq = q;
+      var js = d.createElement(s);
+      js.async = true;
+      js.src = u;
+      var f = d.getElementsByTagName(s)[0];
+      f.parentNode.insertBefore(js, f);
+    })(window, document, "script", "https://bzrcdn.openai.com/sdk/oaiq.min.js");
+
+    window.NM_PIXEL_ID = "LqEyUoMzzhzJUtqJgKJUeL";
+    oaiq("init", {
+      pixelId: window.NM_PIXEL_ID,
+      debug: (function () { try { return localStorage.getItem("nm_debug") === "1"; } catch (e) { return false; } })(),
+    });
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nano Motion | Premium activewear</title>
+  <meta name="description" content="Nano Motion: premium activewear for running, training, outerwear, yoga and accessories. Fictional demo store.">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/tracking.js"></script>
+  <script src="assets/js/store.js"></script>
+  <script src="assets/js/inspector.js"></script>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <h1>Built for the <em>next</em> mile</h1>
+      <p>Premium running gear, training apparel, outerwear and yoga essentials, designed to disappear once you start moving.</p>
+      <a class="btn" href="shop.html">Shop the collection</a>
+    </div>
+    <div class="hero-art" id="hero-art"></div>
+  </section>
+  <div class="section-head"><h2>Shop by activity</h2></div>
+  <div class="cat-grid" id="cats"></div>
+  <div class="section-head"><h2>Best sellers</h2><a class="link" href="shop.html">View all</a></div>
+  <div class="grid" id="featured"></div>
+</main>
+<script>
+NM.chrome();
+document.getElementById("hero-art").innerHTML = ["NM-3001", "NM-1003", "NM-1001", "NM-4002"].map(function (s) { return NM.art(NM.findProduct(s)); }).join("");
+document.getElementById("cats").innerHTML = NM.categories.map(function (c) {
+  return '<a class="cat" href="shop.html?category=' + c.id + '"><strong>' + c.name + "</strong><span>" + c.blurb + "</span></a>";
+}).join("");
+document.getElementById("featured").innerHTML = ["NM-1001", "NM-3001", "NM-4001", "NM-2003"].map(function (s) { return NM.card(NM.findProduct(s)); }).join("");
+
+NM.track.pageViewed("home", "Home");
+</script>
+</body>
+</html>
